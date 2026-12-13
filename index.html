@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jam de Reels</title>
+<meta name="description" content="Uma sala para ver reels do Instagram junto com os amigos: o mesmo reel na tela de todo mundo, com fila, reações, chat e placar.">
+<meta name="theme-color" content="#2337ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--azul:#2337ff;--rosa:#ff4fa0;--sol:#ffd23f;--bg:light-dark(#ffffff,#0c0e1d);--ink:light-dark(#14151c,#f2f2f7);--sub:light-dark(#5b5e6e,#a6a9c0);--linha:light-dark(#e6e7ef,#23264a);--cartao:light-dark(#f4f5fb,#151935)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.marca{font-family:Unbounded,Figtree,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+input{min-height:46px;border-radius:14px;border:2px solid var(--linha);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px;width:100%}
+.cheio{background:var(--rosa);color:#fff}
+.claro{background:var(--cartao);color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#entrar{min-height:100svh;background:var(--azul);color:#fff;display:grid;place-items:center;padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
+#entrar .caixa{width:min(440px,100%)}
+#entrar h1{font-size:clamp(44px,13vw,64px);font-weight:800;letter-spacing:-1px}
+#entrar h1 span{display:block;color:var(--sol)}
+#entrar p{font-size:18px;margin:18px 0 26px;max-width:30ch}
+.telas{display:flex;gap:10px;margin:0 0 30px}
+.telas i{flex:1;aspect-ratio:9/16;border-radius:14px;background:#fff2;border:2px solid #fff6;display:grid;place-items:center;font-style:normal;font-size:28px;animation:sobe 2.4s ease-in-out infinite}
+.telas i:nth-child(2){animation-delay:.2s}.telas i:nth-child(3){animation-delay:.4s}
+@keyframes sobe{50%{transform:translateY(-8px)}}
+#entrar label{display:block;font-weight:700;margin-bottom:8px}
+#entrar input{border-color:#fff6;background:#fff;color:#14151c}
+#entrar .cheio{width:100%;margin-top:14px;font-size:18px;min-height:54px}
+#entrar small{display:block;margin-top:18px;opacity:.8;font-size:14px}
+</style>
+<section id="entrar">
+  <div class="caixa">
+    <div class="telas" aria-hidden="true"><i>😂</i><i>🔥</i><i>😮</i></div>
+    <h1>Jam de <span>Reels</span></h1>
+    <p id="convite">O mesmo reel na tela de todo mundo, cada um no seu celular.</p>
+    <form id="form-entrar">
+      <label for="nome">Seu nome na sala</label>
+      <input id="nome" maxlength="24" autocomplete="nickname" placeholder="Como te chamam?" required>
+      <button class="cheio" id="botao-entrar" type="submit">Criar Jam</button>
+    </form>
+    <small>Sem conta e sem instalar nada. Quem tiver o link entra na sala, e os reels precisam ser públicos.</small>
+  </div>
+</section>
+
+<style>
+#sala{max-width:560px;margin:0 auto;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+#topo{position:sticky;top:0;z-index:5;background:var(--azul);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+#topo .marca{font-size:17px;font-weight:800;flex:none}
+#pessoas{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.pessoa{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#14151c;border:2px solid var(--azul)}
+#topo button{background:#fff;color:var(--azul);min-height:38px;padding:0 14px;flex:none}
+</style>
+<main id="sala" hidden>
+  <header id="topo">
+    <span class="marca">Jam</span>
+    <div id="pessoas" aria-label="Quem está na sala"></div>
+    <button id="convidar" type="button">Convidar</button>
+  </header>
+
+<style>
+#palco{background:var(--azul);padding:4px 12px 16px;color:#fff}
+#tela{position:relative;border-radius:20px;overflow:hidden;background:#0b0c1a;aspect-ratio:9/16;max-height:66svh;margin:0 auto}
+#tela iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#vazio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+#vazio h2{font-size:22px;margin-bottom:10px}
+#vazio p{margin:0 0 16px;opacity:.85}
+#contagem{position:absolute;inset:0;display:grid;place-items:center;background:#0b0c1acc;z-index:2}
+#contagem b{font-family:Unbounded,sans-serif;font-size:96px;width:180px;height:180px;border-radius:50%;background:var(--rosa);display:grid;place-items:center;animation:pulsa 1s ease-out infinite}
+@keyframes pulsa{0%{transform:scale(1.15)}100%{transform:scale(1)}}
+#chuva{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#chuva span{position:absolute;bottom:-40px;font-size:34px;animation:voa 2.2s ease-out forwards}
+@keyframes voa{to{transform:translateY(-75svh) scale(1.3);opacity:0}}
+#quem{display:flex;align-items:center;gap:8px;margin:12px 2px 10px;font-size:15px;min-height:24px}
+#quem strong{font-weight:700}
+#controles{display:flex;gap:8px}
+#controles button{flex:1}
+#juntos{background:#fff2;color:#fff}
+#reacoes{display:flex;justify-content:space-between;gap:6px;margin-top:12px}
+#reacoes button{flex:1;background:#fff2;font-size:24px;padding:0;min-height:48px}
+#reacoes button:active{transform:scale(1.2)}
+</style>
+  <section id="palco">
+    <div id="tela">
+      <div id="vazio">
+        <div>
+          <h2>Nenhum reel tocando</h2>
+          <p id="vazio-texto">Cole um link de reel na fila e toque em Começar.</p>
+          <button class="cheio" id="comecar" type="button">Começar</button>
+        </div>
+      </div>
+      <div id="contagem" hidden><b id="num">3</b></div>
+      <div id="chuva" aria-hidden="true"></div>
+    </div>
+    <div id="quem" aria-live="polite"></div>
+    <div id="controles">
+      <button id="juntos" type="button">Dar play juntos</button>
+      <button class="cheio" id="proximo" type="button">Próximo</button>
+    </div>
+    <div id="reacoes" aria-label="Reagir"></div>
+  </section>
+
+<style>
+#abas{display:flex;gap:6px;padding:14px 12px 0;position:sticky;top:58px;background:var(--bg);z-index:4}
+#abas button{flex:1;background:var(--cartao);color:var(--sub)}
+#abas button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.painel{padding:14px 12px}
+.painel h2{font-size:16px;margin:18px 0 10px}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--cartao);border-radius:16px;padding:10px 10px 10px 14px}
+.item .txt{flex:1;line-height:1.3}
+.item .txt b{display:block}
+.item .txt small{color:var(--sub)}
+.item button{min-height:38px;padding:0 12px;font-size:14px}
+.item.tocou{opacity:.7}
+.nada{color:var(--sub);margin:4px 2px}
+#form-add{display:flex;gap:8px;margin-bottom:6px}
+#form-add input{flex:1}
+#colar{flex:none}
+</style>
+  <nav id="abas" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-aba="fila">Fila <span id="n-fila"></span></button>
+    <button type="button" role="tab" aria-selected="false" data-aba="chat">Chat <span id="n-chat"></span></button>
+    <button type="button" role="tab" aria-selected="false" data-aba="placar">Placar</button>
+  </nav>
+
+  <section class="painel" id="aba-fila">
+    <form id="form-add">
+      <input id="link" inputmode="url" placeholder="Link do reel do Instagram" aria-label="Link do reel">
+      <button class="claro" id="colar" type="button">Colar</button>
+      <button class="cheio" type="submit">Pôr</button>
+    </form>
+    <h2>Próximos</h2>
+    <ul class="lista" id="fila"></ul>
+    <h2>Já tocaram</h2>
+    <ul class="lista" id="historico"></ul>
+  </section>
+
+<style>
+#mensagens{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;max-height:50svh;overflow-y:auto}
+#mensagens li{background:var(--cartao);border-radius:14px;padding:8px 12px;overflow-wrap:anywhere}
+#mensagens li.minha{background:color-mix(in srgb,var(--rosa) 18%,var(--cartao))}
+#mensagens b{font-size:14px;margin-right:6px}
+#mensagens small{color:var(--sub);font-size:13px}
+#form-chat{display:flex;gap:8px}
+#form-chat input{flex:1}
+</style>
+  <section class="painel" id="aba-chat" hidden>
+    <ul id="mensagens" aria-live="polite"></ul>
+    <form id="form-chat">
+      <input id="texto" maxlength="280" placeholder="Fala aí" aria-label="Mensagem" autocomplete="off">
+      <button class="cheio" type="submit">Enviar</button>
+    </form>
+  </section>
+
+<style>
+#ranking{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#ranking li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center}
+#ranking .pos{font-family:Unbounded,sans-serif;font-weight:800;font-size:18px}
+#ranking .barra{height:10px;border-radius:5px;background:var(--azul);margin-top:4px}
+#ranking li:first-child .barra{background:var(--rosa)}
+#ranking .pts{font-weight:700;font-size:18px}
+#melhor{background:var(--sol);color:#14151c;border-radius:18px;padding:14px 16px;margin-top:16px}
+#melhor h2{margin:0 0 4px;font-size:15px}
+.regra{color:var(--sub);font-size:14px}
+</style>
+  <section class="painel" id="aba-placar" hidden>
+    <p class="regra">Cada pessoa que reage a um reel dá 1 ponto para quem mandou. Reagir ao próprio reel não conta.</p>
+    <ol id="ranking"></ol>
+    <div id="melhor" hidden></div>
+  </section>
+</main>
+
+<style>
+#aviso{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:600;z-index:20;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#aviso.on{opacity:1}
+#folha{position:fixed;inset:0;background:#0008;display:grid;align-items:end;z-index:30}
+#folha .caixa{background:var(--bg);border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px}
+#folha h2{font-size:20px}
+#folha input{font-size:14px}
+#folha a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:#25d366;color:#05301a;font-weight:700;text-decoration:none}
+</style>
+<div id="aviso" role="status"></div>
+<div id="folha" hidden>
+  <div class="caixa" role="dialog" aria-label="Convidar">
+    <h2>Chama a galera</h2>
+    <input id="link-sala" readonly aria-label="Link da sala">
+    <button class="cheio" id="copiar" type="button">Copiar link</button>
+    <a id="zap" href="#" target="_blank" rel="noopener">Mandar no WhatsApp</a>
+    <button class="claro" id="fechar-folha" type="button">Fechar</button>
+  </div>
+</div>
+
+<script>
+{
+const RELAY = String(window.JAM_RELAY || 'https://ntfy.sh').replace(/\/$/, '');
+const EMOJIS = ['😂', '🔥', '😮', '❤️', '💀', '👏'];
+const CORES = ['#ffd23f', '#7cf2c8', '#ff9ec9', '#a9b6ff', '#ffb36b', '#c4f36a', '#f7a4ff', '#8fe3ff'];
+const $ = (id) => document.getElementById(id);
+
+// ---------- me ----------
+function guardado(k, v) {
+  try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
+}
+function aleatorio(n) {
+  const a = 'abcdefghijkmnpqrstuvwxyz23456789', b = new Uint8Array(n);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => a[x % a.length]).join('');
+}
+const eu = guardado('jam-uid') || aleatorio(10);
+guardado('jam-uid', eu);
+let meuNome = guardado('jam-nome') || '';
+let sala = '';
+
+// ---------- the room's state, rebuilt from the events in the order the relay delivers them ----------
+const E = { pessoas: {}, itens: {}, ordem: [], atual: null, reacoes: {}, chat: [], vistos: new Set(), ultimo: '' };
+const curto = (s, n) => String(s == null ? '' : s).slice(0, n);
+const nomeDe = (u) => (E.pessoas[u] && E.pessoas[u].n) || 'Alguém';
+function corDe(u) { let h = 0; for (const c of String(u)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return CORES[h % CORES.length]; }
+
+// an Instagram link -> where its embed lives; anything else is refused
+function reelDe(url) {
+  const m = String(url).match(/instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(reels?|p|tv)\/([A-Za-z0-9_-]{5,40})/i);
+  if (!m) return null;
+  return { tipo: /^reel/i.test(m[1]) ? 'reel' : m[1].toLowerCase(), cod: m[2] };
+}
+const proximoDaFila = () => E.ordem.find((id) => E.itens[id] && E.itens[id].st === 'fila') || null;
+
+function aplicar(ev, meta) {
+  if (!ev || typeof ev !== 'object' || typeof ev.t !== 'string' || typeof ev.u !== 'string') return;
+  const u = curto(ev.u, 40), agora = meta.time || 0;
+  const p = E.pessoas[u] || (E.pessoas[u] = { n: '', visto: 0 });
+  p.visto = Math.max(p.visto, agora);
+  switch (ev.t) {
+    case 'oi':
+      if (ev.n) p.n = curto(ev.n, 24);
+      break;
+    case 'add': {
+      const eid = curto(ev.id, 40), tipo = ['reel', 'p', 'tv'].includes(ev.tipo) ? ev.tipo : 'reel';
+      if (!eid || E.itens[eid] || !/^[A-Za-z0-9_-]{5,40}$/.test(ev.cod || '')) return;
+      E.itens[eid] = { id: eid, u, tipo, cod: ev.cod, st: 'fila', quando: agora };
+      E.ordem.push(eid);
+      if (meta.vivo && u !== eu) aviso(nomeDe(u) + ' pôs um reel na fila');
+      break;
+    }
+    case 'play': {
+      // only the first "next" that saw the same current reel wins: everyone applies the same order
+      const de = ev.de || null, para = curto(ev.para, 40), it = E.itens[para];
+      if (de !== E.atual || !it || it.st !== 'fila') return;
+      if (E.atual && E.itens[E.atual]) E.itens[E.atual].st = 'tocou';
+      it.st = 'tocando';
+      E.atual = para;
+      if (meta.vivo) contagem(u === eu ? 'Você' : nomeDe(u));
+      break;
+    }
+    case 'junto':
+      if (ev.id === E.atual && meta.vivo) contagem(u === eu ? 'Você' : nomeDe(u));
+      break;
+    case 'rm': {
+      const it = E.itens[ev.id];
+      if (it && it.u === u && it.st === 'fila') { delete E.itens[ev.id]; E.ordem = E.ordem.filter((x) => x !== ev.id); }
+      break;
+    }
+    case 'r': {
+      if (!EMOJIS.includes(ev.e) || !E.itens[ev.id]) return;
+      const r = E.reacoes[ev.id] || (E.reacoes[ev.id] = {});
+      r[u] = true;
+      if (meta.vivo && u !== eu && ev.id === E.atual) chover(ev.e);
+      break;
+    }
+    case 'c': {
+      const txt = curto(ev.txt, 280).trim();
+      if (!txt) return;
+      E.chat.push({ u, txt, quando: agora });
+      if (E.chat.length > 150) E.chat.shift();
+      if (meta.vivo && u !== eu && abaAtual !== 'chat') { naoLidas++; aviso(nomeDe(u) + ': ' + curto(txt, 60)); }
+      break;
+    }
+  }
+}
+
+// ---------- relay (ntfy.sh: a public, free publish/subscribe server; the room is a random topic) ----------
+const topico = () => 'reeljam-' + sala;
+let fonte = null, conectado = false;
+async function enviar(ev) {
+  try {
+    const r = await fetch(RELAY + '/' + topico(), { method: 'POST', body: JSON.stringify(ev) });
+    if (r.status === 429) aviso('Muita coisa ao mesmo tempo. Espere uns segundos.');
+    else if (!r.ok) aviso('Não deu para enviar. Tente de novo.');
+    return r.ok;
+  } catch (e) {
+    aviso('Sem conexão com a sala. Confira a internet.');
+    return false;
+  }
+}
+function receber(m, vivo) {
+  if (!m || m.event !== 'message' || !m.id || E.vistos.has(m.id)) return;
+  E.vistos.add(m.id);
+  E.ultimo = m.id;
+  let ev;
+  try { ev = JSON.parse(m.message); } catch (e) { return; }
+  // something that reaches us late (a reconnection) is history, not a moment to count down for
+  aplicar(ev, { time: m.time, vivo: vivo && Math.abs(Date.now() / 1000 - m.time) < 20 });
+}
+async function historia() {
+  try {
+    const r = await fetch(RELAY + '/' + topico() + '/json?poll=1&since=12h');
+    const txt = await r.text();
+    for (const l of txt.split('\n')) { if (l.trim()) try { receber(JSON.parse(l), false); } catch (e) {} }
+  } catch (e) { aviso('Não consegui carregar a sala. Confira a internet.'); }
+}
+function ouvir() {
+  if (fonte) fonte.close();
+  fonte = new EventSource(RELAY + '/' + topico() + '/sse' + (E.ultimo ? '?since=' + encodeURIComponent(E.ultimo) : ''));
+  fonte.onopen = () => { conectado = true; };
+  fonte.onmessage = (e) => { try { receber(JSON.parse(e.data), true); render(); } catch (x) {} };
+  fonte.onerror = () => {
+    conectado = false;
+    fonte.close();
+    setTimeout(ouvir, 2500);
+  };
+}
+
+// ---------- screen ----------
+let abaAtual = 'fila', naoLidas = 0, palcoDe = undefined;
+function el(tag, cls, texto) { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; }
+function botao(texto, cls, fn) { const b = el('button', cls, texto); b.type = 'button'; b.onclick = fn; return b; }
+function pontos(id) { const it = E.itens[id], r = E.reacoes[id] || {}; return Object.keys(r).filter((u) => !it || u !== it.u).length; }
+function hora(t) { return t ? new Date(t * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''; }
+
+function render() {
+  // people here now (seen in the last 4 minutes)
+  const agora = Date.now() / 1000;
+  const aqui = Object.entries(E.pessoas).filter(([u, p]) => p.n && (agora - p.visto < 240 || u === eu));
+  $('pessoas').replaceChildren(...aqui.map(([u, p]) => {
+    const d = el('span', 'pessoa', (p.n || '?').slice(0, 1).toUpperCase());
+    d.style.background = corDe(u);
+    d.title = p.n + (u === eu ? ' (você)' : '');
+    return d;
+  }));
+
+  // the stage: same reel on every phone
+  if (palcoDe !== E.atual) {
+    palcoDe = E.atual;
+    $('tela').querySelector('iframe')?.remove();
+    const it = E.itens[E.atual];
+    $('vazio').hidden = !!it;
+    if (it) {
+      const f = document.createElement('iframe');
+      f.src = 'https://www.instagram.com/' + it.tipo + '/' + encodeURIComponent(it.cod) + '/embed/';
+      f.title = 'Reel de ' + nomeDe(it.u);
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.loading = 'eager';
+      $('tela').prepend(f);
+    }
+  }
+  const it = E.itens[E.atual], prox = proximoDaFila();
+  const q = $('quem');
+  q.replaceChildren();
+  if (it) {
+    const d = el('span', 'pessoa', nomeDe(it.u).slice(0, 1).toUpperCase());
+    d.style.background = corDe(it.u);
+    const s = el('span');
+    s.append('Mandado por ', el('strong', null, it.u === eu ? 'você' : nomeDe(it.u)), ' · ' + pontos(it.id) + ' reaç' + (pontos(it.id) === 1 ? 'ão' : 'ões'));
+    q.append(d, s);
+  }
+  $('vazio-texto').textContent = prox ? 'Tem reel na fila. Toque em Começar e todo mundo vê junto.' : 'Cole um link de reel na fila e toque em Começar.';
+  $('comecar').hidden = !prox;
+  $('proximo').textContent = prox ? 'Próximo' : 'Fila vazia';
+  $('proximo').disabled = !prox;
+  $('juntos').disabled = !it;
+
+  // queue and what already played
+  const fila = E.ordem.filter((id) => E.itens[id] && E.itens[id].st === 'fila');
+  const foi = E.ordem.filter((id) => E.itens[id] && E.itens[id].st !== 'fila').reverse();
+  $('n-fila').textContent = fila.length ? '(' + fila.length + ')' : '';
+  $('fila').replaceChildren(...(fila.length ? fila.map((id, i) => {
+    const x = E.itens[id], li = el('li', 'item'), t = el('div', 'txt');
+    t.append(el('b', null, (i + 1) + '. ' + (x.u === eu ? 'Seu reel' : 'Reel de ' + nomeDe(x.u))), el('small', null, 'Na fila desde ' + hora(x.quando)));
+    li.append(t, botao('Tocar agora', 'claro', () => tocar(id)));
+    if (x.u === eu) li.append(botao('Tirar', 'claro', () => enviar({ t: 'rm', u: eu, id })));
+    return li;
+  }) : [el('li', 'nada', 'Ninguém pôs reel ainda. Cole um link acima.')]));
+  $('historico').replaceChildren(...(foi.length ? foi.slice(0, 40).map((id) => {
+    const x = E.itens[id], li = el('li', 'item tocou'), t = el('div', 'txt');
+    t.append(el('b', null, (x.st === 'tocando' ? 'Tocando agora · ' : '') + (x.u === eu ? 'Seu reel' : 'Reel de ' + nomeDe(x.u))), el('small', null, pontos(id) + (pontos(id) === 1 ? ' reação' : ' reações')));
+    const a = el('a', null, 'Abrir');
+    a.href = 'https://www.instagram.com/' + x.tipo + '/' + encodeURIComponent(x.cod) + '/';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    li.append(t, a);
+    return li;
+  }) : [el('li', 'nada', 'Nada ainda.')]));
+
+  // chat
+  $('n-chat').textContent = naoLidas ? '(' + naoLidas + ')' : '';
+  const ms = $('mensagens');
+  if (ms.childElementCount !== E.chat.length || renderChat) {
+    renderChat = false;
+    const fim = ms.scrollHeight - ms.scrollTop - ms.clientHeight < 60;
+    ms.replaceChildren(...E.chat.map((m) => {
+      const li = el('li', m.u === eu ? 'minha' : '');
+      const b = el('b', null, m.u === eu ? 'Você' : nomeDe(m.u));
+      b.style.color = 'inherit';
+      li.append(b, el('span', null, m.txt), ' ', el('small', null, hora(m.quando)));
+      return li;
+    }));
+    if (fim) ms.scrollTop = ms.scrollHeight;
+  }
+  if (!E.chat.length) ms.replaceChildren(el('li', 'nada', 'Ninguém falou nada ainda.'));
+
+  // scoreboard
+  const placar = {};
+  for (const id of E.ordem) { const x = E.itens[id]; if (x) placar[x.u] = (placar[x.u] || 0) + pontos(id); }
+  const lista = Object.entries(placar).sort((a, b) => b[1] - a[1]);
+  const topo = Math.max(1, ...lista.map((x) => x[1]));
+  $('ranking').replaceChildren(...(lista.length ? lista.map(([u, n], i) => {
+    const li = el('li'), nome = el('div'), barra = el('div', 'barra');
+    barra.style.width = Math.max(4, n / topo * 100) + '%';
+    nome.append(el('b', null, u === eu ? 'Você' : nomeDe(u)), barra);
+    li.append(el('span', 'pos', String(i + 1)), nome, el('span', 'pts', String(n)));
+    return li;
+  }) : [el('li', 'nada', 'O placar começa quando alguém mandar um reel.')]));
+  let melhor = null;
+  for (const id of E.ordem) if (E.itens[id] && E.itens[id].st !== 'fila' && pontos(id) > 0 && (!melhor || pontos(id) > pontos(melhor))) melhor = id;
+  $('melhor').hidden = !melhor;
+  if (melhor) {
+    const x = E.itens[melhor];
+    $('melhor').replaceChildren(el('h2', null, 'Reel mais reagido'), el('div', null, (x.u === eu ? 'Seu' : 'De ' + nomeDe(x.u)) + ', com ' + pontos(melhor) + (pontos(melhor) === 1 ? ' reação' : ' reações')));
+  }
+}
+let renderChat = false;
+
+// ---------- moments ----------
+let contando = null;
+function contagem(quem) {
+  clearInterval(contando);
+  let n = 3;
+  $('contagem').hidden = false;
+  $('num').textContent = n;
+  aviso(quem + ' chamou: preparem o play!');
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  contando = setInterval(() => {
+    n--;
+    if (n > 0) { $('num').textContent = n; return; }
+    clearInterval(contando);
+    $('num').textContent = 'Play!';
+    try { navigator.vibrate && navigator.vibrate([40, 60, 120]); } catch (e) {}
+    setTimeout(() => { $('contagem').hidden = true; }, 700);
+  }, 1000);
+}
+function chover(e) {
+  const s = el('span', null, e);
+  s.style.left = (8 + Math.random() * 80) + '%';
+  $('chuva').append(s);
+  setTimeout(() => s.remove(), 2300);
+}
+let avisoT = null;
+function aviso(txt) {
+  const a = $('aviso');
+  a.textContent = txt;
+  a.classList.add('on');
+  clearTimeout(avisoT);
+  avisoT = setTimeout(() => a.classList.remove('on'), 2600);
+}
+
+// ---------- actions ----------
+function tocar(id) {
+  if (!id) { aviso('A fila acabou. Ponha mais um reel.'); return; }
+  enviar({ t: 'play', u: eu, de: E.atual, para: id });
+}
+async function adicionar(texto) {
+  const r = reelDe(texto);
+  if (!r) { aviso('Cole um link de reel do Instagram (instagram.com/reel/...).'); return false; }
+  const ok = await enviar({ t: 'add', u: eu, id: eu + '-' + aleatorio(6), tipo: r.tipo, cod: r.cod });
+  if (ok) aviso('Reel na fila!');
+  return ok;
+}
+let reagiuEm = 0;
+function reagir(e) {
+  if (!E.atual) { aviso('Nenhum reel tocando ainda.'); return; }
+  chover(e);
+  if (Date.now() - reagiuEm < 900) return;
+  reagiuEm = Date.now();
+  enviar({ t: 'r', u: eu, id: E.atual, e });
+}
+
+$('reacoes').replaceChildren(...EMOJIS.map((e) => { const b = botao(e, '', () => reagir(e)); b.setAttribute('aria-label', 'Reagir ' + e); return b; }));
+$('comecar').onclick = () => tocar(proximoDaFila());
+$('proximo').onclick = () => tocar(proximoDaFila());
+$('juntos').onclick = () => E.atual && enviar({ t: 'junto', u: eu, id: E.atual });
+$('form-add').onsubmit = async (e) => {
+  e.preventDefault();
+  if (await adicionar($('link').value)) $('link').value = '';
+};
+$('colar').onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    $('link').value = t;
+    if (reelDe(t)) { if (await adicionar(t)) $('link').value = ''; }
+    else aviso('O que está copiado não é um link de reel.');
+  } catch (e) { aviso('Toque e segure no campo para colar.'); $('link').focus(); }
+};
+$('form-chat').onsubmit = (e) => {
+  e.preventDefault();
+  const t = $('texto').value.trim();
+  if (!t) return;
+  enviar({ t: 'c', u: eu, txt: t });
+  $('texto').value = '';
+};
+for (const b of document.querySelectorAll('#abas button')) b.onclick = () => {
+  abaAtual = b.dataset.aba;
+  for (const x of document.querySelectorAll('#abas button')) x.setAttribute('aria-selected', x === b);
+  for (const n of ['fila', 'chat', 'placar']) $('aba-' + n).hidden = n !== abaAtual;
+  if (abaAtual === 'chat') { naoLidas = 0; renderChat = true; }
+  render();
+  if (abaAtual === 'chat') $('mensagens').scrollTop = 1e9;
+};
+const linkSala = () => location.origin + location.pathname + '#' + sala;
+$('convidar').onclick = async () => {
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Jam de Reels', text: 'Bora ver reels juntos?', url: linkSala() }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  $('link-sala').value = linkSala();
+  $('zap').href = 'https://wa.me/?text=' + encodeURIComponent('Bora ver reels juntos? ' + linkSala());
+  $('folha').hidden = false;
+};
+$('copiar').onclick = async () => {
+  try { await navigator.clipboard.writeText(linkSala()); aviso('Link copiado!'); }
+  catch (e) { $('link-sala').select(); aviso('Selecionei o link: copie ele.'); }
+};
+$('fechar-folha').onclick = () => { $('folha').hidden = true; };
+$('folha').onclick = (e) => { if (e.target === $('folha')) $('folha').hidden = true; };
+
+// ---------- entering ----------
+const daUrl = location.hash.replace('#', '');
+if (/^[a-z0-9]{8,24}$/.test(daUrl)) {
+  $('botao-entrar').textContent = 'Entrar na Jam';
+  $('convite').textContent = 'Te chamaram para uma Jam: o mesmo reel na tela de todo mundo, cada um no seu celular.';
+}
+$('nome').value = meuNome;
+$('form-entrar').onsubmit = async (e) => {
+  e.preventDefault();
+  meuNome = curto($('nome').value.trim(), 24);
+  if (!meuNome) return;
+  guardado('jam-nome', meuNome);
+  sala = /^[a-z0-9]{8,24}$/.test(location.hash.slice(1)) ? location.hash.slice(1) : aleatorio(12);
+  if (location.hash.slice(1) !== sala) history.replaceState(null, '', '#' + sala);
+  $('entrar').hidden = true;
+  $('sala').hidden = false;
+  E.pessoas[eu] = { n: meuNome, visto: Date.now() / 1000 };
+  render();
+  await historia();
+  render();
+  ouvir();
+  enviar({ t: 'oi', u: eu, n: meuNome });
+  setInterval(() => { if (!document.hidden) enviar({ t: 'oi', u: eu, n: meuNome }); render(); }, 120000);
+};
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && sala) { enviar({ t: 'oi', u: eu, n: meuNome }); if (!conectado) ouvir(); }
+});
+window.addEventListener('hashchange', () => { if (sala && location.hash.slice(1) !== sala) location.reload(); });
+}
+</script>
+</body>
+</html>
